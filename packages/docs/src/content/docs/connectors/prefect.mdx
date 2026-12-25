@@ -10,26 +10,26 @@ The Prefect connector indexes deployments from your Prefect Cloud workspace or a
 - **Service id:** `prefect`
 - **Item types:** `prefect:deployment`
 
-The sync walks `POST <api_url>/deployments/filter` with a JSON body of `{ limit: 100, offset, sort: "CREATED_DESC" }`, advancing the offset by 100 while a full page comes back (capped at 20 pages), every 10 minutes. Each deployment is indexed with its name, flow id, description, tags, paused flag, work pool, work queue, schedule, status, and created and updated timestamps.
+Exact endpoint, request, pagination, ordering, and indexed-field details are defined by the connector specification in #2240 and the actual implementation, and should be checked against those sources rather than assumed here. Each indexed deployment is represented as a `prefect:deployment` item for later listing, fetching, and searching.
 
 ## Authenticate
 
-```bash
-nimbus vault set prefect.api_url https://api.prefect.cloud/api/accounts/<account_id>/workspaces/<workspace_id>
-nimbus vault set prefect.api_key <your-prefect-api-key>
-```
+Configure the Prefect API URL for your Prefect Cloud workspace or self-hosted Prefect Server, and a Prefect API key where one is required, using Nimbus's credential storage. Refer to the connector specification (#2240) and the implemented configuration surface for the exact setting names and any environment variables used at runtime — those details are intentionally not restated here so this page does not drift from the implementation.
 
-Stored in the Vault as `prefect.api_url` and `prefect.api_key` and injected at spawn as `PREFECT_API_URL` and `PREFECT_API_KEY`. The API key is sent as a `Bearer` Authorization header; it is required for Prefect Cloud and may be a placeholder for a keyless self-hosted Prefect Server, whose API URL is the server's `/api` root instead of the per-workspace Cloud API root.
+For Prefect Cloud, the API URL identifies your account/workspace API root; for a self-hosted Prefect Server, it identifies that server's API root. An API key may be required for Cloud and may be unnecessary for a local, keyless server — follow the specification/implementation for your deployment type.
 
 ## Read tools (no HITL)
 
 | Tool | Purpose |
 |---|---|
-| `prefect_list` | List deployments (`POST <api_url>/deployments/filter`); optional `offset`, with the limit fixed at 100. |
+| `prefect_list` | List indexed deployments, with optional pagination as defined by the specification/implementation. |
 | `prefect_get` | Fetch one deployment by its id. |
-| `prefect_search` | Substring search across the first page of deployments (name, description, work pool, work queue, status, tags). |
+| `prefect_search` | Search indexed deployments by a text query. |
+
+See #2240 for the authoritative tool parameters, response fields, pagination, and ordering. This page intentionally avoids restating unverified API request/response details.
 
 ## See also
 
 - [Connectors overview](/connectors/overview/)
 - [HITL and safety](/user-guide/hitl-and-safety/)
+- #2240 — Prefect connector specification
